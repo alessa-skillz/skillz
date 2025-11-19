@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <title>Pomodoro Timer</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      text-align: center;
+      background-color: #f4f4f4;
+      margin-top: 100px;
+    }
+    h1 { color: #333; }
+    #timer {
+      font-size: 80px;
+      margin: 20px;
+    }
+    #status {
+      font-size: 20px;
+      color: #666;
+      margin-bottom: 10px;
+    }
+    button {
+      font-size: 18px;
+      margin: 5px;
+      padding: 10px 20px;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+     #start { background-color: #FFB6C1; color: white; }
+    #pause { background-color: #DB7093; color: white; }
+    #reset { background-color: #FF69B4; color: white; }
+  </style>
+</head>
+<body>
+
+  <h1>Pomodoro Timer</h1>
+  <div id="status">Arbeitszeit</div>
+  <div id="timer">25:00</div>
+  <button id="start">Start</button>
+  <button id="pause">Pause</button>
+  <button id="reset">Reset</button>
+
+  <script>
+    // ---- Einfacher Pomodoro mit 25min Arbeit + 5min Pause ----
+    let workTime = 25 * 60; // 25 Minuten in Sekunden
+    let breakTime = 5 * 60; // 5 Minuten in Sekunden
+    let timeLeft = workTime; // aktuell verbleibende Sekunden
+    let isWork = true; // true = Arbeitszeit, false = Pause
+    let timerId = null; // Nummer vom setInterval (zum Stoppen)
+    let isRunning = false; // läuft der Timer gerade?
+
+    const timerDisplay = document.getElementById("timer");
+    const statusDisplay = document.getElementById("status");
+    const startBtn = document.getElementById("start");
+    const pauseBtn = document.getElementById("pause");
+    const resetBtn = document.getElementById("reset");
+
+    function updateDisplay() {
+      let minutes = Math.floor(timeLeft / 60);
+      let seconds = timeLeft % 60;
+      if (seconds < 10) seconds = "0" + seconds;
+      timerDisplay.textContent = `${minutes}:${seconds}`;
+      statusDisplay.textContent = isWork ? "Arbeitszeit" : "Pause";
+    }
+
+    function startTimer() {
+      if (isRunning) return;
+      isRunning = true; // Schutz: nicht doppelt starten
+      timerId = setInterval(() => {
+        timeLeft--;
+        updateDisplay();
+
+        if (timeLeft <= 0) { // Block zu Ende: Arbeit oder Pause fertig
+          clearInterval(timerId); // Timer stoppen
+          isRunning = false;
+          if (isWork) {
+            alert("Good job! Enjoy your 5 minute pause");
+            isWork = false;
+            timeLeft = breakTime;
+            updateDisplay();
+            startTimer();
+          } else {
+            alert("Pause is over! Get to work :)");
+            isWork = true; // zurück zur Arbeit
+            timeLeft = workTime; // setze 25 Minuten
+            updateDisplay();
+            startTimer(); // Arbeit automatisch starten
+          }
+        }
+      }, 1000);
+    }
+
+    function pauseTimer() {
+      clearInterval(timerId);
+      isRunning = false;
+    }
+
+    function resetTimer() {
+      clearInterval(timerId);
+      isRunning = false;
+      isWork = true;
+      timeLeft = workTime;
+      updateDisplay();
+    }
+
+    startBtn.addEventListener("click", startTimer);
+    pauseBtn.addEventListener("click", pauseTimer);
+    resetBtn.addEventListener("click", resetTimer);
+
+    updateDisplay();
+  </script>
+
+
+
+
+
+<div style="margin-bottom: 40px;"> </div> 
+<div style="margin-bottom: 40px;"> </div> 
+<div></div>
+
+
+
+
+
+
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Study Planner</title>
+<style>
+    body { font-family: Arial, sans-serif; background: #f5f5f5; margin: 0; padding: 20px; }
+    h1 { text-align: center; }
+    .container { max-width: 850px; margin: auto; background: white; padding: 20px; border-radius: 10px; }
+    input { padding: 5px; margin: 5px 0; }
+    button { padding: 10px 15px; margin-top: 10px; cursor: pointer; }
+    .test-block { margin-bottom: 15px; padding: 10px; border: 1px solid #ccc; border-radius: 6px; }
+    table { width: 100%; border-collapse: collapse; margin-top: 25px; }
+    th, td { padding: 10px; border: 1px solid #ddd; text-align: center; }
+    th { background: #f9c6cf; color: white; }
+</style>
+</head>
+<body>
+ 
+<div class="container">
+<h1>Weekly Study Planner</h1>
+<p>Enter each test and how many hours you want to study.</p>
+ 
+    <div id="testContainer"></div>
+<button onclick="addTest()"> + Add Test</button>
+<button onclick="generatePlan()"> Generate Study Plan</button>
+ 
+    <table id="outputTable"></table>
+</div>
+ 
+<script>
+let testCount = 0;
+ 
+// Add input block
+function addTest() {
+    testCount++;
+    const container = document.getElementById("testContainer");
+ 
+    const div = document.createElement("div");
+    div.className = "test-block";
+    div.innerHTML = `
+<strong>Test ${testCount}</strong><br>
+        Name: <input type="text" id="name${testCount}" required><br>
+        Deadline: <input type="date" id="deadline${testCount}" required><br>
+        Study hours: <input type="number" id="hours${testCount}" min="1" required><br>
+    `;
+ 
+    container.appendChild(div);
+}
+ 
+// Generate weekly plan
+function generatePlan() {
+    let tests = [];
+ 
+    for (let i = 1; i <= testCount; i++) {
+        const name = document.getElementById(`name${i}`).value;
+        const deadline = document.getElementById(`deadline${i}`).value;
+        const hours = Number(document.getElementById(`hours${i}`).value);
+ 
+        if (name && deadline && hours > 0) {
+            tests.push({ name, deadline, hours });
+        }
+    }
+ 
+    const today = new Date();
+    let plan = Array(7).fill(null).map((_, i) => ({
+        date: new Date(today.getTime() + i * 86400000),
+        tasks: []
+    }));
+ 
+    tests.forEach(test => {
+        const deadlineDate = new Date(test.deadline);
+        let daysUntilDeadline = Math.min(
+            Math.floor((deadlineDate - today) / 86400000),
+            6
+        );
+ 
+        if (daysUntilDeadline < 0) daysUntilDeadline = 0;
+ 
+        const dailyHours = test.hours / (daysUntilDeadline + 1);
+ 
+        for (let i = 0; i <= daysUntilDeadline; i++) {
+            plan[i].tasks.push({ name: test.name, hours: dailyHours.toFixed(1) });
+        }
+    });
+ 
+    displayPlan(plan);
+}
+ 
+// Show plan in table
+function displayPlan(plan) {
+    const table = document.getElementById("outputTable");
+    table.innerHTML = `
+<tr>
+<th>Date</th>
+<th>Study Tasks</th>
+</tr>
+    `;
+ 
+    plan.forEach(day => {
+        const tasks = day.tasks.map(t => `${t.name}: ${t.hours}h`).join("<br>");
+        table.innerHTML += `
+<tr>
+<td>${day.date.toDateString()}</td>
+<td>${tasks || "—"}</td>
+</tr>
+        `;
+    });
+}
+
+<a href="skillz.html" target="_blank">Skillz</a>
+
+</script>
+ 
+</body>
+</html>
+ 
+
